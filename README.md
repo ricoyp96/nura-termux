@@ -13,7 +13,7 @@ Install dulu, urut dari atas. Wajib dari F-Droid:
 1. **Termux**
    https://f-droid.org/en/packages/com.termux/
 2. **Termux:X11**
-   https://f-droid.org/en/packages/com.termux.x11/
+   https://github.com/termux/termux-x11/releases
 
 
  ## Persiapan di Termux
@@ -59,6 +59,10 @@ chmod +x nura-uninstall.sh
 ./nura-uninstall.sh
 ```
 
+## Special Credits
+* Alpine Linux and Nura/PostmarketOS Team for base system
+* Phosh/GNOME Team for Graphical UI and software packages
+* Termux Team for CLI/X11 on Android
   
 
 
