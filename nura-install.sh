@@ -1,0 +1,181 @@
+#!/data/data/com.termux/files/usr/bin/bash
+
+echo "=================================================="
+echo "  Nura OS / postmarketOS (Phosh) Installer"
+echo "=================================================="
+
+echo "[1/3] Menginstal pondasi Alpine Linux melalui proot-distro..."
+proot-distro install alpine
+
+echo "[2/3] Mengonversi ke postmarketOS dan memasang Phosh..."
+proot-distro login alpine --shared-tmp -- /bin/sh -c '
+M_NURA="mirror.nura.eco/postmarketos"
+M_ALP="dl-cdn.alpinelinux.org/alpine/edge"
+
+printf "https://%s/main\nhttps://%s/main\nhttps://%s/community\nhttps://%s/testing\n" \
+  "$M_NURA" "$M_ALP" "$M_ALP" "$M_ALP" > /etc/apk/repositories
+
+apk add -u --allow-untrusted postmarketos-keys
+apk update && apk upgrade
+apk add postmarketos-base
+
+apk add \
+  phosh phoc wlr-randr \
+  squeekboard phosh-mobile-settings \
+  gnome-control-center gsettings-desktop-schemas \
+  libadwaita adwaita-icon-theme librsvg ttf-dejavu font-noto \
+  mesa-dri-gallium mesa-egl dbus dconf glib-dev \
+  kgx \
+  sudo bash curl
+
+if [ -f /usr/bin/bwrap ] && [ ! -f /usr/bin/bwrap.real ]; then
+  mv /usr/bin/bwrap /usr/bin/bwrap.real
+fi
+
+cat << "INNER_EOF" > /usr/bin/bwrap
+#!/bin/sh
+while [ $# -gt 0 ]; do
+  case "$1" in
+    /usr/libexec/*|/usr/bin/*|/bin/*)
+      exec "$@"
+      ;;
+    *)
+      shift 1
+      ;;
+  esac
+done
+INNER_EOF
+
+chmod +x /usr/bin/bwrap
+gdk-pixbuf-query-loaders --update-cache 2>/dev/null || true
+glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
+update-desktop-database 2>/dev/null || true
+
+if ! id "user" >/dev/null 2>&1; then
+    adduser -D user
+    # passwd -d user
+    addgroup user wheel
+    addgroup user video
+    addgroup user audio
+    echo "user ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
+fi
+
+mkdir -p /home/user/.local/share/applications
+for app in org.gnome.Settings gnome-control-center org.gnome.MalcontentControl; do
+  if [ -f "/usr/share/applications/${app}.desktop" ]; then
+    cp "/usr/share/applications/${app}.desktop" /home/user/.local/share/applications/
+    sed -i "/\[Desktop Entry\]/a NoDisplay=true" "/home/user/.local/share/applications/${app}.desktop"
+  fi
+done
+chown -R user:user /home/user/.local
+
+cat << "INNER_EOF" > /usr/local/bin/start-phosh
+#!/bin/sh
+export DISPLAY=:0
+export XDG_RUNTIME_DIR=/tmp/runtime-user
+
+mkdir -p /run/dbus /var/run/dbus
+chmod 777 /run/dbus /var/run/dbus
+rm -f /run/dbus/pid /run/dbus/system_bus_socket
+dbus-daemon --system --nopidfile --fork
+
+rm -rf $XDG_RUNTIME_DIR
+mkdir -p $XDG_RUNTIME_DIR
+chmod 700 $XDG_RUNTIME_DIR
+chown user:user $XDG_RUNTIME_DIR
+
+PHOSH_BIN=$(command -v phosh || echo "/usr/libexec/phosh")
+
+sudo -u user env \
+  HOME=/home/user \
+  USER=user \
+  PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec \
+  DISPLAY=:0 \
+  XDG_RUNTIME_DIR=/tmp/runtime-user \
+  DBUS_SYSTEM_BUS_ADDRESS=unix:path=/run/dbus/system_bus_socket \
+  WLR_BACKENDS=x11 \
+  WLR_X11_OUTPUTS=1 \
+  WLR_RENDERER=pixman \
+  LIBGL_ALWAYS_SOFTWARE=1 \
+  GSK_RENDERER=cairo \
+  PULSE_SERVER=127.0.0.1 \
+  XDG_CURRENT_DESKTOP=Phosh:GNOME \
+  sh -c "
+    (
+      sleep 3
+      export WAYLAND_DISPLAY=wayland-0
+      wlr-randr --output X11-1 --custom-mode 720x1520 --scale 1.5
+      gsettings set org.gnome.desktop.a11y.applications screen-keyboard-enabled true
+      squeekboard &
+    ) &
+    dbus-run-session phoc -E $PHOSH_BIN
+  "
+INNER_EOF
+
+chmod +x /usr/local/bin/start-phosh
+'
+while true; do
+  clear
+  echo "=== Set Passcode / Kunci Layar Phosh ===" 
+  echo "Hanya angka saja, contoh: 1234 atau 0"
+  echo -n "Buat passcode baru: "
+  stty -echo
+  read PASS1 < /dev/tty
+  stty echo
+  echo ""
+  echo -n "Ulangi passcode: "
+  stty -echo
+  read PASS2 < /dev/tty
+  stty echo
+  echo ""
+
+  if [ -z "$PASS1" ]; then
+    echo "Passcode tidak boleh kosong!"
+    sleep 2
+    continue
+  fi
+
+  case "$PASS1" in
+    *[!0-9]*)
+      echo "Passcode tidak cocok/bukan angka, mohon ulangi!"
+      sleep 2
+      continue
+      ;;
+  esac
+
+  if [ "$PASS1" = "$PASS2" ]; then
+    echo "user:$PASS1" | proot-distro login alpine -- chpasswd
+    clear
+    echo "Passcode berhasil dibuat!"
+    break
+  else
+    echo "Passcode tidak cocok/bukan angka, mohon ulangi!"
+    sleep 2
+  fi
+done
+
+echo "[3/3] Membuat perintah peluncur nura-phosh di Termux..."
+cat << 'INNER_EOF' > $PREFIX/bin/nura-phosh
+#!/data/data/com.termux/files/usr/bin/bash
+echo "Membersihkan sesi lama..."
+pkill -f "termux-x11" 2>/dev/null
+
+echo "Memulai server Audio & Termux-X11..."
+pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 >/dev/null 2>&1
+termux-x11 :0 >/dev/null 2>&1 &
+sleep 1
+
+echo "Membuka aplikasi Termux-X11..."
+am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1
+sleep 1
+
+echo "Masuk ke Nura / postmarketOS (Phosh)..."
+proot-distro login alpine --shared-tmp -- /usr/local/bin/start-phosh
+INNER_EOF
+
+chmod +x $PREFIX/bin/nura-phosh
+
+echo "=================================================="
+echo "  Selesai! Ketik perintah 'nura-phosh' di Termux"
+echo "  untuk menjalankan sistem secara otomatis."
+echo "=================================================="
