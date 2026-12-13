@@ -65,6 +65,7 @@ chmod +x nura-uninstall.sh
 ## Special Credits
 * Alpine Linux and Nura/PostmarketOS Team for base system
 * Phosh/GNOME Team for Graphical UI and software packages
+* Proot-distro developers who made this implementation possible
 * Termux Team for CLI/X11 on Android
   
 
