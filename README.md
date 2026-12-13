@@ -1,4 +1,5 @@
 # Nura Termux
+<img width="720" height="1612" alt="14586" src="https://github.com/user-attachments/assets/989688a1-b9a6-4a13-9cc0-741686eefff3" />
 
 ## Tentang
 
@@ -50,6 +51,8 @@ secara otomatis akan dialihkan ke aplikasi Termux:X11 (pastikan sudah terinstall
 * Nonaktifkan batasan proses turunan di opsi pengembang pada setelan Android.
 * Pergi ke pengaturan/preference Termux:X11
    * pilih `native` pada Output > Display resolution mode.
+   * aktifkan `Fullscreen`
+   * pada Output > Screen orientation pilih `portrait`
    * pada Pointer > Touchscreen input mode pilih `Direct touch`.
    * nonaktifkan Show additional keyboard pada menu Keyboard.
  
