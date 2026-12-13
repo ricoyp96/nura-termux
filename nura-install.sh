@@ -21,11 +21,11 @@ apk add postmarketos-base
 
 apk add \
   phosh phoc wlr-randr \
-  squeekboard phosh-mobile-settings \
+  stevia phosh-mobile-settings \
   gnome-control-center gsettings-desktop-schemas \
   libadwaita adwaita-icon-theme librsvg ttf-dejavu font-noto \
   mesa-dri-gallium mesa-egl dbus dconf glib-dev \
-  kgx \
+  gnome-backgrounds xdg-desktop-portal-phosh kgx \
   sudo bash curl
 
 if [ -f /usr/bin/bwrap ] && [ ! -f /usr/bin/bwrap.real ]; then
@@ -100,15 +100,17 @@ sudo -u user env \
   GSK_RENDERER=cairo \
   PULSE_SERVER=127.0.0.1 \
   XDG_CURRENT_DESKTOP=Phosh:GNOME \
-  sh -c "
+  dbus-run-session sh -c "
+    gsettings set org.gnome.desktop.background picture-options 'zoom'
+    gsettings set org.gnome.desktop.screensaver picture-options 'zoom'
+    gsettings set org.gnome.desktop.a11y.applications screen-keyboard-enabled true
     (
       sleep 3
       export WAYLAND_DISPLAY=wayland-0
       wlr-randr --output X11-1 --custom-mode 720x1520 --scale 1.5
-      gsettings set org.gnome.desktop.a11y.applications screen-keyboard-enabled true
-      squeekboard &
+      phosh-osk-stevia &
     ) &
-    dbus-run-session phoc -E $PHOSH_BIN
+    exec phoc -E $PHOSH_BIN
   "
 INNER_EOF
 
@@ -116,8 +118,8 @@ chmod +x /usr/local/bin/start-phosh
 '
 while true; do
   clear
-  echo "=== Set Passcode / Kunci Layar Phosh ===" 
-  echo "Hanya angka saja, contoh: 1234 atau 0"
+  echo "=== Set Passcode / Kunci Layar Phosh ==="
+  echo "Bebas, boleh huruf, angka, simbol. Contoh: nura123"
   echo -n "Buat passcode baru: "
   stty -echo
   read PASS1 < /dev/tty
@@ -135,21 +137,13 @@ while true; do
     continue
   fi
 
-  case "$PASS1" in
-    *[!0-9]*)
-      echo "Passcode tidak cocok/bukan angka, mohon ulangi!"
-      sleep 2
-      continue
-      ;;
-  esac
-
   if [ "$PASS1" = "$PASS2" ]; then
     echo "user:$PASS1" | proot-distro login alpine -- chpasswd
     clear
     echo "Passcode berhasil dibuat!"
     break
   else
-    echo "Passcode tidak cocok/bukan angka, mohon ulangi!"
+    echo "Passcode tidak cocok, mohon ulangi!"
     sleep 2
   fi
 done
