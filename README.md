@@ -9,8 +9,6 @@ Proyek ini khusus untuk pengujian di Termux + Termux:X11 pada Android root maupu
 
 ## Aplikasi Wajib
 
-Install dulu, urut dari atas. Wajib dari F-Droid:
-
 1. **Termux**
    https://f-droid.org/en/packages/com.termux/
 2. **Termux:X11**
@@ -51,7 +49,7 @@ secara otomatis akan dialihkan ke aplikasi Termux:X11 (pastikan sudah terinstall
 * Nonaktifkan batasan proses turunan di opsi pengembang pada setelan Android.
 * Pergi ke pengaturan/preference Termux:X11
    * pilih `native` pada Output > Display resolution mode.
-   * aktifkan `Fullscreen`
+   * aktifkan Fullscreen pada menu Output
    * pada Output > Screen orientation pilih `portrait`
    * pada Pointer > Touchscreen input mode pilih `Direct touch`.
    * nonaktifkan Show additional keyboard pada menu Keyboard.
@@ -63,6 +61,7 @@ chmod +x nura-uninstall.sh
 ```
 
 ## Special Credits
+* **Ivon852** for inspiring me to start this project.
 * Alpine Linux and Nura/PostmarketOS Team for base system
 * Phosh/GNOME Team for Graphical UI and software packages
 * Proot-distro developers who made this implementation possible
