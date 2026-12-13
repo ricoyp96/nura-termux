@@ -11,6 +11,7 @@ Proyek ini khusus untuk pengujian di Termux + Termux:X11 pada Android root maupu
 
 1. **Termux**
    https://f-droid.org/en/packages/com.termux/
+
 2. **Termux:X11**
    https://github.com/termux/termux-x11/releases
 
@@ -61,7 +62,7 @@ chmod +x nura-uninstall.sh
 ```
 
 ## Special Credits
-* **Ivon852** for inspiring me to start this project.
+* **[@Ivon852](https://github.com/Ivon852)** for inspiring me to start this project.
 * Alpine Linux and Nura/PostmarketOS Team for base system
 * Phosh/GNOME Team for Graphical UI and software packages
 * Proot-distro developers who made this implementation possible
