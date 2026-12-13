@@ -30,7 +30,7 @@ pkg update -y
 ```
 3. Install paket wajib lainnya
 ```bash
-pkg install -y git proot-distro wget curl pulseaudio proot tar xz-utils termux-x11-nightly
+pkg install -y git proot-distro pulseaudio termux-x11-nightly
 ```
 ## Instalasi Nura Termux
 ```bash
