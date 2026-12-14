@@ -1,5 +1,7 @@
 # Nura Termux
-<img width="720" height="1612" alt="14586" src="https://github.com/user-attachments/assets/989688a1-b9a6-4a13-9cc0-741686eefff3" />
+
+<img width="720" height="1612" alt="14933" src="https://github.com/user-attachments/assets/32536c89-e495-43fe-84a5-7aa3d222afb8" />
+
 
 ## Tentang
 
