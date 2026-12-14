@@ -16,7 +16,7 @@ fi
 echo "[1/3] Menghentikan proses Phosh, Termux-X11, dan Audio..."
 pkill -f "phoc" 2>/dev/null
 pkill -f "phosh" 2>/dev/null
-pkill -f "squeekboard" 2>/dev/null
+pkill -f "phosh-osk-stevia" 2>/dev/null
 pkill -f "termux-x11" 2>/dev/null
 pkill -f "pulseaudio" 2>/dev/null
 sleep 1

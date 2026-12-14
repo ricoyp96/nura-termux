@@ -169,7 +169,26 @@ INNER_EOF
 
 chmod +x $PREFIX/bin/nura-phosh
 
+echo ""
 echo "=================================================="
-echo "  Selesai! Ketik perintah 'nura-phosh' di Termux"
-echo "  untuk menjalankan sistem secara otomatis."
+echo "  Instalasi Nura OS / postmarketOS selesai!"
 echo "=================================================="
+echo ""
+
+# Cek dulu, file nura-shutdown.sh-nya ada nggak
+if [ ! -f "./nura-shutdown.sh" ]; then
+  echo -e "\e[31m  File nura-shutdown.sh tidak ditemukan!"
+  echo -e "  Tombol Shutdown tidak dapat dipasang.\e[0m"
+  echo ""
+  echo "  Jalankan command:"
+  echo "    git pull"
+  echo "  Atau download ulang repo-nya, lalu jalankan:"
+  echo "    ./nura-shutdown.sh"
+  echo ""
+else
+  read -p "  Mau pasang tombol Shutdown sekarang? [y/n]: " PASANG
+  if [ "$PASANG" = "y" ] || [ "$PASANG" = "Y" ]; then
+    chmod +x ./nura-shutdown.sh
+    ./nura-shutdown.sh
+fi
+fi

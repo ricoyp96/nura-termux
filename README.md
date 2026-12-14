@@ -50,6 +50,7 @@ secara otomatis akan dialihkan ke aplikasi Termux:X11 (pastikan sudah terinstall
 
 ## Catatan penting:
 * Nonaktifkan batasan proses turunan di opsi pengembang pada setelan Android.
+* Nonaktifkan battery saver/battery restriction pada aplikasi Termux dan Termux:X11
 * Pergi ke pengaturan/preference Termux:X11
    * pilih `native` pada Output > Display resolution mode.
    * aktifkan Fullscreen pada menu Output
