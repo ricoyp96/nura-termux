@@ -4,11 +4,12 @@ echo "=================================================="
 echo "  Nura OS / postmarketOS (Phosh) Installer"
 echo "=================================================="
 
-echo "[1/3] Menginstal pondasi Alpine Linux melalui proot-distro..."
+echo "[1/4] Menginstal pondasi Alpine Linux melalui proot-distro..."
 proot-distro install alpine
 
-echo "[2/3] Mengonversi ke postmarketOS dan memasang Phosh..."
-proot-distro login alpine --shared-tmp -- /bin/sh -c '
+echo "[2/4] Mengkonversi ke postmarketOS dan memasang Phosh..."
+proot-distro rename alpine nura
+proot-distro login nura --shared-tmp -- /bin/sh -c '
 M_NURA="mirror.nura.eco/postmarketos"
 M_ALP="dl-cdn.alpinelinux.org/alpine/edge"
 
@@ -17,16 +18,16 @@ printf "https://%s/main\nhttps://%s/main\nhttps://%s/community\nhttps://%s/testi
 
 apk add -u --allow-untrusted postmarketos-keys
 apk update && apk upgrade
-apk add postmarketos-base
+apk add --no-cache --no-scripts postmarketos-base
 
-apk add \
+apk add --no-cache \
   phosh phoc wlr-randr \
   stevia phosh-mobile-settings \
-  gnome-control-center gsettings-desktop-schemas \
-  libadwaita adwaita-icon-theme librsvg ttf-dejavu font-noto \
+  gnome-control-center \
+  librsvg font-noto \
   mesa-dri-gallium mesa-egl dbus dconf glib-dev \
   gnome-backgrounds xdg-desktop-portal-phosh kgx \
-  sudo bash curl
+  bash curl
 
 if [ -f /usr/bin/bwrap ] && [ ! -f /usr/bin/bwrap.real ]; then
   mv /usr/bin/bwrap /usr/bin/bwrap.real
@@ -118,8 +119,7 @@ chmod +x /usr/local/bin/start-phosh
 '
 while true; do
   clear
-  echo "=== Set Passcode / Kunci Layar Phosh ==="
-  echo "Bebas, boleh huruf, angka, simbol. Contoh: nura123"
+  echo "[3/4] Set Passcode / Kunci Layar Phosh"
   echo -n "Buat passcode baru: "
   stty -echo
   read PASS1 < /dev/tty
@@ -138,7 +138,7 @@ while true; do
   fi
 
   if [ "$PASS1" = "$PASS2" ]; then
-    echo "user:$PASS1" | proot-distro login alpine -- chpasswd
+    echo "user:$PASS1" | proot-distro login nura -- chpasswd
     clear
     echo "Passcode berhasil dibuat!"
     break
@@ -148,7 +148,7 @@ while true; do
   fi
 done
 
-echo "[3/3] Membuat perintah peluncur nura-phosh di Termux..."
+echo "[4/4] Membuat perintah peluncur nura-phosh di Termux..."
 cat << 'INNER_EOF' > $PREFIX/bin/nura-phosh
 #!/data/data/com.termux/files/usr/bin/bash
 echo "Membersihkan sesi lama..."
@@ -164,7 +164,7 @@ am start --user 0 -n com.termux.x11/com.termux.x11.MainActivity >/dev/null 2>&1
 sleep 1
 
 echo "Masuk ke Nura / postmarketOS (Phosh)..."
-proot-distro login alpine --shared-tmp -- /usr/local/bin/start-phosh
+proot-distro login nura --shared-tmp -- /usr/local/bin/start-phosh
 INNER_EOF
 
 chmod +x $PREFIX/bin/nura-phosh

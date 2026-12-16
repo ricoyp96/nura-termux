@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 
-proot-distro login alpine --shared-tmp -- /bin/sh -c '
+proot-distro login nura --shared-tmp -- /bin/sh -c '
 USER_HOME=$(getent passwd user | cut -d: -f6)
 echo "User HOME: $USER_HOME"
 

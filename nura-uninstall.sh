@@ -22,7 +22,7 @@ pkill -f "pulseaudio" 2>/dev/null
 sleep 1
 
 echo "[2/3] Menghapus kontainer Alpine Linux dari proot-distro..."
-proot-distro remove alpine
+proot-distro remove nura
 
 echo "[3/3] Menghapus perintah nura-phosh & membersihkan cache..."
 rm -f $PREFIX/bin/nura-phosh
