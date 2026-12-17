@@ -5,7 +5,7 @@ echo "  Nura OS / postmarketOS (Phosh) Uninstaller"
 echo "=================================================="
 echo ""
 echo "PERINGATAN: Ini akan menghapus SEMUA data di dalam"
-echo "Alpine / Nura OS, termasuk file di /home/user"
+echo "kontainer Nura, termasuk file di /home/user"
 echo ""
 read -p "Yakin mau lanjut? Ketik y untuk hapus [y/N]: " confirm
 if [ "$confirm" != "y" ] && [ "$confirm" != "Y" ]; then
@@ -21,7 +21,7 @@ pkill -f "termux-x11" 2>/dev/null
 pkill -f "pulseaudio" 2>/dev/null
 sleep 1
 
-echo "[2/3] Menghapus kontainer Alpine Linux dari proot-distro..."
+echo "[2/3] Menghapus kontainer Nura dari proot-distro..."
 proot-distro remove nura
 
 echo "[3/3] Menghapus perintah nura-phosh & membersihkan cache..."
@@ -29,6 +29,6 @@ rm -f $PREFIX/bin/nura-phosh
 pkg clean -y 2>/dev/null || apt clean
 
 echo "=================================================="
-echo "  Selesai! Alpine Linux dan nura-phosh telah"
+echo "  Selesai! kontainer Nura dan nura-phosh telah"
 echo "  berhasil dihapus sepenuhnya dari Termux."
 echo "=================================================="

@@ -4,12 +4,25 @@ echo "=================================================="
 echo "  Nura OS / postmarketOS (Phosh) Installer"
 echo "=================================================="
 
+ANDROID_TZ=$(getprop persist.sys.timezone)
+ANDROID_TZ=${ANDROID_TZ:-Asia/Jakarta}
+
 echo "[1/4] Menginstal pondasi Alpine Linux melalui proot-distro..."
 proot-distro install alpine
 
 echo "[2/4] Mengkonversi ke postmarketOS dan memasang Phosh..."
 proot-distro rename alpine nura
-proot-distro login nura --shared-tmp -- /bin/sh -c '
+proot-distro login nura --shared-tmp --env "TARGET_TZ=$ANDROID_TZ" -- /bin/sh -c '
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+
+# 1. Simpan PATH bersih untuk login shell (root & user)
+cat << PROFILE_EOF > /etc/profile
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+export CHARSET=UTF-8
+export LANG=C.UTF-8
+export TZ=$TARGET_TZ
+PROFILE_EOF
+
 M_NURA="mirror.nura.eco/postmarketos"
 M_ALP="dl-cdn.alpinelinux.org/alpine/edge"
 
@@ -27,7 +40,10 @@ apk add --no-cache \
   librsvg font-noto \
   mesa-dri-gallium mesa-egl dbus dconf glib-dev \
   gnome-backgrounds xdg-desktop-portal-phosh kgx \
-  bash curl
+  bash curl tzdata
+
+cp "/usr/share/zoneinfo/$TARGET_TZ" /etc/localtime
+echo "$TARGET_TZ" > /etc/timezone
 
 if [ -f /usr/bin/bwrap ] && [ ! -f /usr/bin/bwrap.real ]; then
   mv /usr/bin/bwrap /usr/bin/bwrap.real
@@ -61,6 +77,11 @@ if ! id "user" >/dev/null 2>&1; then
     echo "user ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 fi
 
+# 2. Simpan PATH bersih khusus user agar Console (kgx) membacanya
+cp /etc/profile /home/user/.profile
+cp /etc/profile /home/user/.bashrc
+chown user:user /home/user/.profile /home/user/.bashrc
+
 mkdir -p /home/user/.local/share/applications
 for app in org.gnome.Settings gnome-control-center org.gnome.MalcontentControl; do
   if [ -f "/usr/share/applications/${app}.desktop" ]; then
@@ -70,8 +91,10 @@ for app in org.gnome.Settings gnome-control-center org.gnome.MalcontentControl; 
 done
 chown -R user:user /home/user/.local
 
+# 3. Gunakan env -i dan ENV=/home/user/.profile saat menjalankan Phosh
 cat << "INNER_EOF" > /usr/local/bin/start-phosh
 #!/bin/sh
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec
 export DISPLAY=:0
 export XDG_RUNTIME_DIR=/tmp/runtime-user
 
@@ -87,9 +110,13 @@ chown user:user $XDG_RUNTIME_DIR
 
 PHOSH_BIN=$(command -v phosh || echo "/usr/libexec/phosh")
 
-sudo -u user env \
+sudo -u user env -i \
   HOME=/home/user \
   USER=user \
+  LOGNAME=user \
+  SHELL=/bin/sh \
+  ENV=/home/user/.profile \
+  TZ=$(cat /etc/timezone 2>/dev/null || echo Asia/Jakarta) \
   PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec \
   DISPLAY=:0 \
   XDG_RUNTIME_DIR=/tmp/runtime-user \
@@ -190,5 +217,5 @@ else
   if [ "$PASANG" = "y" ] || [ "$PASANG" = "Y" ]; then
     chmod +x ./nura-shutdown.sh
     ./nura-shutdown.sh
-fi
+  fi
 fi
