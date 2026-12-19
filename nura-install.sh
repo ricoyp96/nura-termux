@@ -64,6 +64,12 @@ done
 INNER_EOF
 
 chmod +x /usr/bin/bwrap
+
+# Kunci versi postmarketos-base & bubblewrap agar aman saat apk upgrade
+PM_VER=$(apk info -e -v postmarketos-base | sed "s/postmarketos-base-//")
+BW_VER=$(apk info -e -v bubblewrap | sed "s/bubblewrap-//")
+[ -n "$PM_VER" ] && apk add "postmarketos-base=$PM_VER"
+[ -n "$BW_VER" ] && apk add "bubblewrap=$BW_VER" 
 gdk-pixbuf-query-loaders --update-cache 2>/dev/null || true
 glib-compile-schemas /usr/share/glib-2.0/schemas 2>/dev/null || true
 update-desktop-database 2>/dev/null || true
