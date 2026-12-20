@@ -10,24 +10,25 @@ ANDROID_TZ=${ANDROID_TZ:-Asia/Jakarta}
 echo "[1/4] Menginstal pondasi Alpine Linux melalui proot-distro..."
 proot-distro install alpine
 
-echo "[2/4] Mengkonversi ke postmarketOS dan memasang Phosh..."
+echo "[2/4] Mengkonversi ke postmarketOS dan memasang Phosh + OpenGL..."
 proot-distro rename alpine nura
 proot-distro login nura --shared-tmp --env "TARGET_TZ=$ANDROID_TZ" -- /bin/sh -c '
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
-# 1. Simpan PATH bersih untuk login shell (root & user)
+# 1. Simpan PATH bersih & alias gpu untuk login shell (root & user)
 cat << PROFILE_EOF > /etc/profile
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 export CHARSET=UTF-8
 export LANG=C.UTF-8
 export TZ=$TARGET_TZ
+alias gpu="LIBGL_ALWAYS_SOFTWARE= GALLIUM_DRIVER=virpipe MESA_GL_VERSION_OVERRIDE=4.0COMPAT"
 PROFILE_EOF
 
 M_NURA="mirror.nura.eco/postmarketos"
 M_ALP="dl-cdn.alpinelinux.org/alpine/edge"
 
-printf "https://%s/main\nhttps://%s/main\nhttps://%s/community\nhttps://%s/testing\n" \
-  "$M_NURA" "$M_ALP" "$M_ALP" "$M_ALP" > /etc/apk/repositories
+printf "https://%s/main\nhttps://%s/main\nhttps://%s/community\n" \
+  "$M_NURA" "$M_ALP" "$M_ALP" > /etc/apk/repositories
 
 apk add -u --allow-untrusted postmarketos-keys
 apk update && apk upgrade
@@ -38,8 +39,9 @@ apk add --no-cache \
   stevia phosh-mobile-settings \
   gnome-control-center \
   librsvg font-noto \
-  mesa-dri-gallium mesa-egl dbus dconf glib-dev \
-  gnome-backgrounds xdg-desktop-portal-phosh kgx \
+  postmarketos-base-mesa mesa-demos \
+  dbus dconf glib-dev kgx \
+  gnome-backgrounds xdg-desktop-portal-phosh \
   bash curl tzdata
 
 cp "/usr/share/zoneinfo/$TARGET_TZ" /etc/localtime
@@ -76,14 +78,13 @@ update-desktop-database 2>/dev/null || true
 
 if ! id "user" >/dev/null 2>&1; then
     adduser -D user
-    # passwd -d user
     addgroup user wheel
     addgroup user video
     addgroup user audio
     echo "user ALL=(ALL) NOPASSWD: ALL" >> /etc/sudoers
 fi
 
-# 2. Simpan PATH bersih khusus user agar Console (kgx) membacanya
+# 2. Simpan PATH bersih & alias gpu khusus user agar Console (kgx) membacanya
 cp /etc/profile /home/user/.profile
 cp /etc/profile /home/user/.bashrc
 chown user:user /home/user/.profile /home/user/.bashrc
@@ -97,7 +98,7 @@ for app in org.gnome.Settings gnome-control-center org.gnome.MalcontentControl; 
 done
 chown -R user:user /home/user/.local
 
-# 3. Gunakan env -i dan ENV=/home/user/.profile saat menjalankan Phosh
+# 3. Jalankan Phosh dengan rendering hybrid (UI stabil via pixman/cairo, aplikasi 3D via gpu alias)
 cat << "INNER_EOF" > /usr/local/bin/start-phosh
 #!/bin/sh
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/libexec
@@ -186,9 +187,11 @@ cat << 'INNER_EOF' > $PREFIX/bin/nura-phosh
 #!/data/data/com.termux/files/usr/bin/bash
 echo "Membersihkan sesi lama..."
 pkill -f "termux-x11" 2>/dev/null
+pkill -f "virgl_test_server_android" 2>/dev/null
 
-echo "Memulai server Audio & Termux-X11..."
+echo "Memulai server Audio, VirGL OpenGL & Termux-X11..."
 pulseaudio --start --load="module-native-protocol-tcp auth-ip-acl=127.0.0.1 auth-anonymous=1" --exit-idle-time=-1 >/dev/null 2>&1
+virgl_test_server_android >/dev/null 2>&1 &
 termux-x11 :0 >/dev/null 2>&1 &
 sleep 1
 
@@ -198,9 +201,15 @@ sleep 1
 
 echo "Masuk ke Nura / postmarketOS (Phosh)..."
 proot-distro login nura --shared-tmp -- /usr/local/bin/start-phosh
+
+echo "Mematikan server..."
+pkill -f "virgl_test_server_android" 2>/dev/null
+pulseaudio --kill 2>/dev/null
+pkill -f "termux-x11" 2>/dev/null
 INNER_EOF
 
 chmod +x $PREFIX/bin/nura-phosh
+
 
 echo ""
 echo "=================================================="

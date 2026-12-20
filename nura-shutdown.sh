@@ -11,6 +11,7 @@ cat > $USER_HOME/shutdown.sh << "SHUTDOWN_EOF"
 #!/bin/sh
 pkill -9 phosh
 pkill -9 phoc
+pkill -9 dbus-daemon
 SHUTDOWN_EOF
 chmod +x $USER_HOME/shutdown.sh
 

@@ -32,7 +32,7 @@ pkg update -y
 ```
 3. Install paket wajib lainnya
 ```bash
-pkg install -y git proot-distro pulseaudio termux-x11-nightly
+pkg install -y git proot-distro pulseaudio termux-x11-nightly virglrenderer-android
 ```
 ## Instalasi Nura Termux
 ```bash
@@ -43,11 +43,19 @@ chmod +x nura-install.sh
 ```
 
 ## Penggunaan
+Pada Termux, jalankan perintah:
 ```bash
 nura-phosh
 ```
-secara otomatis akan dialihkan ke aplikasi Termux:X11 (pastikan sudah terinstall)
-
+secara otomatis akan dialihkan ke aplikasi Termux:X11 (pastikan sudah terinstall).
+Untuk menggunakan gpu acceleration cukup gunakan perintah berikut pada Console:
+```bash
+gpu <package name>
+```
+contoh:
+```bash
+gpu glxgears -info | head -n 2
+```
 ## Catatan penting:
 * Nonaktifkan batasan proses turunan di opsi pengembang pada setelan Android.
 * Nonaktifkan battery saver/battery restriction pada aplikasi Termux dan Termux:X11

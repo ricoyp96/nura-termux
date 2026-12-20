@@ -19,6 +19,7 @@ pkill -f "phosh" 2>/dev/null
 pkill -f "phosh-osk-stevia" 2>/dev/null
 pkill -f "termux-x11" 2>/dev/null
 pkill -f "pulseaudio" 2>/dev/null
+pkill -f "virgl_test_server_android" 2>/dev/null
 sleep 1
 
 echo "[2/3] Menghapus kontainer Nura dari proot-distro..."
